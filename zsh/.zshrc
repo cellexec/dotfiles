@@ -150,6 +150,32 @@ if [ -d "$HOME/.zshrc.d" ]; then
   done
 fi
 
+# Dotfiles status check
+if [[ $- == *i* ]]; then
+  (
+    DOTFILES_DIR="$HOME/projects/dotfiles"
+    if [ -d "$DOTFILES_DIR/.git" ]; then
+      cd "$DOTFILES_DIR"
+
+      # Check for uncommitted changes
+      if ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null || [ -n "$(git ls-files --others --exclude-standard 2>/dev/null)" ]; then
+        echo "\033[1;33m[dotfiles] uncommitted changes on this machine\033[0m"
+      fi
+
+      # Check if remote is ahead (uses last fetch, no network call)
+      git fetch --quiet origin main 2>/dev/null &!
+      local_head=$(git rev-parse HEAD 2>/dev/null)
+      remote_head=$(git rev-parse origin/main 2>/dev/null)
+      if [ -n "$remote_head" ] && [ "$local_head" != "$remote_head" ]; then
+        behind=$(git rev-list --count HEAD..origin/main 2>/dev/null)
+        if [ "$behind" -gt 0 ] 2>/dev/null; then
+          echo "\033[1;36m[dotfiles] $behind commit(s) behind remote — run: cd ~/projects/dotfiles && git pull\033[0m"
+        fi
+      fi
+    fi
+  )
+fi
+
 # Show neofetch on interactive login
 if [[ $- == *i* ]] && command -v neofetch >/dev/null; then
     neofetch --off --color_blocks off
