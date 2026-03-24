@@ -1,4 +1,5 @@
 temp/
+.temp/
 bin/
 *.swp
 *.swo
