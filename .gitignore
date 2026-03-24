@@ -1,0 +1,6 @@
+temp/
+bin/
+*.swp
+*.swo
+*~
+.DS_Store

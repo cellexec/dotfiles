@@ -1,0 +1,12 @@
+[user]
+	name = Marcel Maier
+	email = cellexec@outlook.com
+
+[core]
+	editor = nvim
+
+[pull]
+	rebase = true
+
+[alias]
+	new = "!f() { git checkout -b \"$1\" && git push -u origin \"$1\"; }; f"
